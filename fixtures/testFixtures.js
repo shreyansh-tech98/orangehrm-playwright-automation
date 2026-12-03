@@ -7,7 +7,8 @@ import { AdminPage } from '../pages/AdminPage';
 import {AdminLeavePage} from '../pages/AdminLeavePage'
 import { EmployeeDashboardPage } from '../pages/EmployeeDashboardPage';
 import { EmployeeLeavePage } from '../pages/EmployeeLeavePage';
-
+import { EmployeeTimePage } from '../pages/EmployeeTimePage';
+import { AdminTimePage } from '../pages/AdminTimePage';
 
 export const test = base.extend({
   loginPage: async ({ page }, use) => {
@@ -25,8 +26,8 @@ export const test = base.extend({
     await use(pimPage);
   },
 
-  adminPage: async ({ page }, use) => {
-    const adminPage = new AdminPage(page);
+  adminPage: async ({ adminPages }, use) => {
+    const adminPage = new AdminPage(adminPages);
     await use(adminPage);
   },
 
@@ -47,42 +48,54 @@ export const test = base.extend({
     await context.close()
   },
   
-   adminDashboardPage: async ({ adminPages }, use) => {
+  adminDashboardPage: async ({ adminPages }, use) => {
 
         const dashboardPage = new DashboardPage(adminPages);
 
         await use(dashboardPage);
     },
 
-   adminPimPage: async ({ adminPages }, use) => {
+  adminPimPage: async ({ adminPages }, use) => {
 
         const pimPage = new PIMPage(adminPages);
 
         await use(pimPage);
     },
-    employeePimPage:async({employeePages},use)=>{
+    
+  adminTimePage: async ({ adminPages }, use) => {
+    const adminTimePage = new AdminTimePage(adminPages);
+    await use(adminTimePage);
+
+  },
+
+  employeeTimesheetPage :async({employeePages},use)=>{
+    const employeeTimesheetPage = new EmployeeTimePage(employeePages)
+    await use(employeeTimesheetPage)
+  },
+  
+  employeePimPage:async({employeePages},use)=>{
       const pim = new PIMPage(employeePages)
       await use(pim)
     },
 
-    adminLeavePage: async({adminPages},use)=>{
+  adminLeavePage: async({adminPages},use)=>{
         const leavePage = new AdminLeavePage(adminPages);
         await use(leavePage);
     },
-    employeeLoginPage: async ({ employeePages }, use) => {
+  employeeLoginPage: async ({ employeePages }, use) => {
 
         const loginPage = new LoginPage(employeePages);
 
         await use(loginPage);
     },
-    employeeDashboardPage: async ({ employeePages }, use) => {
+  employeeDashboardPage: async ({ employeePages }, use) => {
         const dashboardPage = new EmployeeDashboardPage(employeePages);
         await use(dashboardPage);
     },
-    employeeLeavePage:async({employeePages},use)=>{
+  employeeLeavePage:async({employeePages},use)=>{
         const leavePage = new EmployeeLeavePage(employeePages);
         await use(leavePage);
-    }
+  }
 
 });
 

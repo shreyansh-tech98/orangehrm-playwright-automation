@@ -13,7 +13,7 @@ export class DashboardPage extends BasePage {
     this.adminMenu = this.sidemenu.getByRole('link', { name: 'Admin' });
     this.pimMenu = this.sidemenu.getByRole('link', { name: 'PIM' });
     this.leaveMenu = this.sidemenu.getByRole('link', { name: 'Leave' });
-    this.timeMenu = this.sidemenu.getByRole('link', { name: 'Time' });
+    this.timeMenu = this.sidemenu.getByRole('link', { name: 'Time', exact: true });
     this.myInfoMenu = this.sidemenu.getByRole('link', { name: 'My Info' });
   }
 
@@ -45,7 +45,7 @@ export class DashboardPage extends BasePage {
 
   async navigateToTime() {
     await this.timeMenu.click();
-    await expect(this.page).toHaveURL(/time/);
+    await expect(this.page).toHaveURL(/viewEmployeeTimesheet/);
   }
 
   async navigateToMyInfo() {

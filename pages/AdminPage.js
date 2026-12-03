@@ -28,6 +28,7 @@ export class AdminPage extends BasePage {
       .locator('.oxd-input-group')
       .filter({ hasText: 'Username', exact: true })
       .locator('input');
+
     this.userNameErrorMassege = page
       .locator('.oxd-input-group')
       .filter({ hasText: 'Username', exact: true })
@@ -48,7 +49,7 @@ export class AdminPage extends BasePage {
     this.searchButton = page.getByRole('button', { name: 'Search' });
 
     this.userTable = page.getByRole('table');
-    this.userTableRows = this.userTable.getByRole('row');
+    this.userTableRows = this.userTable.locator('.oxd-table-card');
     this.trashIcon = this.userTableRows.getByRole('cell').locator('.bi-trash');
 
     this.confirmDeleteButton = page.getByRole('button', { name: 'Yes, Delete' });
@@ -60,6 +61,8 @@ export class AdminPage extends BasePage {
   async clickAddUser() {
     await this.addButton.click();
     await expect(this.adminHeader).toBeVisible();
+    await expect(this.page).toHaveURL(/saveSystemUser/)
+
   }
 
   async fillUserDetails(userRole, employeeName, status, username, password) {
@@ -84,7 +87,8 @@ export class AdminPage extends BasePage {
   }
 
   async searchUserByUsername(username) {
-    // await expect(this.page).toHaveURL('/viewSystemUsers/')
+    await expect(this.page).toHaveURL(/viewSystemUsers/)
+    // await this.page.pause()
     await expect(this.userNameInput).toBeVisible();
 
     await this.userNameInput.fill(username);

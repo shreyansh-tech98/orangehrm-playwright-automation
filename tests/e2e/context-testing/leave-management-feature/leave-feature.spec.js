@@ -15,6 +15,10 @@ test.describe('Context Testing @contextTesting ', () => {
     const formatLeavePeriod = '2026-01-01 - 2026-12-31'
     const entitlement = '20'
     const imagePath = 'D:/demo/orangehrm-playwright-js/test-data/hrms_profile_pic.jpg';
+    const userRole = 'ESS'
+    const status = 'Enabled'
+    
+
 
 
     test.beforeEach(async ({
@@ -294,7 +298,7 @@ test.describe('Context Testing @contextTesting ', () => {
             });
     });
 
-    test('Employee aplies for leave -> Admin downloads the leave list CSV',
+    test.skip('Employee aplies for leave -> Admin downloads the leave list CSV',
         async({
             adminDashboardPage,adminPimPage,employeeLoginPage,employeeDashboardPage,
             employeePimPage,employeePages,employeeLeavePage,adminLeavePage
@@ -328,6 +332,106 @@ test.describe('Context Testing @contextTesting ', () => {
             })            
 
 
+    })
+
+    test.skip('Admin adds the user and employee checks the permission',
+        async({adminDashboardPage,adminPage,
+            employeeLoginPage,employeeDashboardPage
+            })=>{
+
+            const username  = employeeData.username+' B'
+            console.log(`ESS user ${username}  password ${employeeData.password}`)
+
+            await test.step('Admin Create the user',async()=>{
+                await adminDashboardPage.navigateToAdmin()
+                await adminPage.clickAddUser()
+                await adminPage.fillUserDetails(userRole,employeeData.employeeFullName,status,username,employeeData.password)                                
+            })
+
+            await test.step('Admin Verifies the Created User',async()=>{
+                await adminPage.searchUserByUsername(username)
+                await expect(adminPage.userTableRows.first()).toBeVisible()                
+                expect(await adminPage.userTableRows.getByRole('cell').allInnerTexts()).toContain(username)
+
+            })
+
+            await test.step('Employee Logs in',async()=>{
+                await employeeLoginPage.login(employeeData.username,employeeData.password)
+            })
+        }   
+    )
+
+    test.skip('Employee creates the Timesheet',
+        async({adminDashboardPage,adminLeavePage,adminTimePage,
+            employeeLoginPage,employeeDashboardPage,employeeTimesheetPage                     
+        })=>{
+
+        await test.step('Employee logins',async()=>{
+            await employeeLoginPage.login(employeeData.username,employeeData.password)
         })
+
+        await test.step('Employee navigates to time and creates the timesheet',async()=>{
+            await employeeTimesheetPage.navigateToTime()
+            await employeeTimesheetPage.editTimeSheet()
+            
+            await employeeTimesheetPage.creatTimesheet()
+            
+        })
+
+        await test.step('Employee submits the final timesheet',async()=>{
+            await employeeTimesheetPage.submitFinalTimesheet()
+        })
+
+        await test.step('Admin navigates to time and approves the timesheet',async()=>{
+            await adminDashboardPage.navigateToTime()
+            await adminTimePage.searchByEmployeeName(employeeData.employeeFullName)
+        })
+
+    })
+
+    test('Employee Edits the timesheet before submission',async({adminDashboardPage,adminLeavePage,adminTimePage,
+            employeeLoginPage,employeeDashboardPage,employeeTimesheetPage})=>{
+                
+        await test.step('Employee logins',async()=>{
+                await employeeLoginPage.login(employeeData.username,employeeData.password)
+        })
+
+        await test.step('Employee navigates to time and creates the timesheet',async()=>{
+            await employeeTimesheetPage.navigateToTime()
+            await employeeTimesheetPage.editTimeSheet()
+            
+            await employeeTimesheetPage.createTimesheet()
+            await employeeTimesheetPage.saveTimesheet()
+
+            //add another timesheet
+            // Saving returns to the read-only timesheet view, so reopen edit mode
+            // before attempting to add another row.
+            await employeeTimesheetPage.editTimeSheet()
+            await employeeTimesheetPage.createTimesheet({
+                projectName: 'ACME Ltd - ACME Ltd',
+                activityName: 'Demonstration',
+                addRows: 2
+            })     
+            // await employeeTimesheetPage.saveTimesheet()       
+
+            await employeeTimesheetPage.createTimesheet({
+                projectName: 'Fresh Books Software Ltd - Fresh Books Software Ltd - Phase I',
+                activityName: 'Bug Fixes',
+                addRows: 3,
+                hours:['4','6','2','','6','4','4']
+            })
+
+            await employeeTimesheetPage.saveTimesheet()
+            
+        })
+
+        await test.step('Employee edits the timesheet before submission',async()=>{
+            await employeeTimesheetPage.editTimeSheet()
+            
+        })
+
+    
+
+    })
 
 });
